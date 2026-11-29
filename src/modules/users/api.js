@@ -13,6 +13,12 @@ export const createUser = (csrfToken, user) => request("/users", {
   body: JSON.stringify(user),
 });
 
+export const updateUser = (csrfToken, userId, changes) => request(`/users/${userId}`, {
+  method: "PATCH",
+  csrfToken,
+  body: JSON.stringify(changes),
+});
+
 export const resetUserPassword = (csrfToken, userId, newPassword) => request(`/users/${userId}/reset-password`, {
   method: "POST",
   csrfToken,
