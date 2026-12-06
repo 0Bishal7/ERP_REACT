@@ -1,3 +1,4 @@
+
 // import { useEffect, useState } from "react";
 // import { useOutletContext } from "react-router";
 // import { createUser, listRoles, listUsers, resetUserPassword, updateUser } from "./api.js";
@@ -8,8 +9,8 @@
 // export function UsersPage() {
 //   const { session, hasPermission } = useAuth();
 //   const { onNotice } = useOutletContext();
-//   const { data: users, loading, error, refresh } = useResource(() => listUsers(), [session]);
-//   const { data: departments } = useResource(() => hasPermission("core.department.view") ? listDepartments() : Promise.resolve([]), [session]);
+//   const { data: users = [], loading, error, refresh } = useResource(() => listUsers(), [session]);
+//   const { data: departments = [] } = useResource(() => hasPermission("core.department.view") ? listDepartments() : Promise.resolve([]), [session]);
 //   const [organizations, setOrganizations] = useState([]);
 //   const [roles, setRoles] = useState([]);
 //   const [showForm, setShowForm] = useState(false); const [busy, setBusy] = useState(false); const [query, setQuery] = useState("");
@@ -47,6 +48,7 @@
 //   }
 
 //   async function saveRoles(user) {
+//     if (!user) return;
 //     setRoleBusy(true);
 //     try {
 //       await updateUser(session.csrf_token, user.id, { role_ids: roleEditor.role_ids });
@@ -64,7 +66,6 @@
 //     {roleEditor && <div className="role-editor" role="dialog" aria-modal="true" aria-label="Manage user roles"><div className="panel-head"><div><h2>Manage roles</h2><p>Choose which permissions this user receives.</p></div><button className="quiet" onClick={() => setRoleEditor(null)}>Close</button></div><div className="role-editor-list">{roles.map((role) => <label key={role.id}><input type="checkbox" checked={roleEditor.role_ids.includes(role.id)} onChange={(event) => setRoleEditor({ ...roleEditor, role_ids: event.target.checked ? [...roleEditor.role_ids, role.id] : roleEditor.role_ids.filter((id) => id !== role.id) })} /><span><strong>{role.name}</strong><small>{role.permissions?.some((permission) => permission.code === "crm.lead.create") ? "Includes permission to create leads" : `${role.permissions?.length || 0} permissions`}</small></span></label>)}</div><div className="form-actions"><button className="quiet" onClick={() => setRoleEditor(null)}>Cancel</button><button className="primary" disabled={roleBusy} onClick={() => saveRoles(users.find((user) => user.id === roleEditor.user_id))}>{roleBusy ? "Saving…" : "Save roles"}</button></div></div>}
 //   </section>;
 // }
-
 
 
 import { useEffect, useState } from "react";

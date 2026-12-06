@@ -8,6 +8,7 @@ import { usersRoute } from "../modules/users/routes.jsx";
 import { organizationsRoute } from "../modules/organizations/routes.jsx";
 import { rolesRoute } from "../modules/roles/routes.jsx";
 import { leadsRoute } from "../modules/leads/routes.jsx";
+import { dealsRoute } from "../modules/deals/routes.jsx";
 
 function PublicOnly() {
   const { session, loading } = useAuth();
@@ -39,6 +40,7 @@ export default function App() {
           {organizationsRoute}
           {rolesRoute}
           {leadsRoute}
+          {dealsRoute}
         </Route>
       </Route>
     </Route>
