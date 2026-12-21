@@ -11,6 +11,7 @@ import { leadsRoute } from "../modules/leads/routes.jsx";
 import { dealsRoute } from "../modules/deals/routes.jsx";
 import { contactsRoute } from "../modules/contacts/routes.jsx";
 import { customersRoute } from "../modules/customers/routes.jsx";
+import { quotesRoute } from "../modules/quotes/routes.jsx";
 
 function PublicOnly() {
   const { session, loading } = useAuth();
@@ -45,6 +46,7 @@ export default function App() {
           {dealsRoute}
           {contactsRoute}
           {customersRoute}
+          {quotesRoute}
         </Route>
       </Route>
     </Route>

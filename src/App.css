@@ -344,6 +344,7 @@ td code { color: #77839a; font-size: 10px; }
 .quote-address-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .quote-address-card { display: grid; gap: 11px; padding: 14px; border: 1px solid #e9edf5; border-radius: 10px; background: #fafbfe; }
 .quote-address-card h4 { margin: 0; color: #41507a; font-size: 11px; font-weight: 750; }
+.quote-address-card .coord-fields { gap: 8px; }
 .quote-freight-table { width: 100%; overflow-x: auto; }
 .quote-freight-table table { white-space: nowrap; }
 .quote-freight-table th { font-size: 9px; }
