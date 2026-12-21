@@ -319,6 +319,7 @@ td code { color: #77839a; font-size: 10px; }
 .customer-address-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .customer-address-card { display: grid; gap: 11px; padding: 14px; border: 1px solid #e9edf5; border-radius: 10px; background: #fafbfe; }
 .customer-address-card h4 { margin: 0; color: #41507a; font-size: 11px; font-weight: 750; }
+.customer-address-card .coord-fields { gap: 8px; }
 .customer-tax-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
 .customer-whatsapp-row { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 650; }
 .customer-whatsapp-row input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: #315ee7; }

@@ -21,6 +21,7 @@
 //     matches("/roles") ? "roles" :
 //     matches("/leads") ? "leads" :
 //     matches("/deals") ? "deals" :
+//     matches("/contacts") ? "contacts" :
 //     "overview";
 
 //   const user = session.user;
@@ -43,10 +44,11 @@
 //       {hasPermission("core.role.view") && <NavLink className={navClass} to="/roles">Roles</NavLink>}
 
 //       {/* CRM group — extend this list as you add Deals, Contacts, etc. */}
-//       {(hasPermission("crm.lead.view") || hasPermission("crm.deal.view")) && <>
+//       {(hasPermission("crm.lead.view") || hasPermission("crm.deal.view") || hasPermission("crm.contact.view")) && <>
 //         <p className="nav-label">CRM</p>
 //         {hasPermission("crm.lead.view") && <NavLink className={navClass} to="/leads">Leads</NavLink>}
 //         {hasPermission("crm.deal.view") && <NavLink className={navClass} to="/deals">Deals</NavLink>}
+//         {hasPermission("crm.contact.view") && <NavLink className={navClass} to="/contacts">Contacts</NavLink>}
 //       </>}
 
 //       <div className="sidebar-bottom"><span className="avatar">{user.full_name?.slice(0, 1).toUpperCase()}</span><div className="identity"><strong>{user.full_name}</strong><small>{user.email}</small></div><button className="icon-button" title="Sign out" onClick={signOut}>↗</button></div>
@@ -55,7 +57,7 @@
 //       <header className="content-head">
 //         <div>
 //           <p className="eyebrow">ERP PLATFORM / {view.toUpperCase()}</p>
-//           <h1>{view === "overview" ? "Overview" : view === "users" ? "Users" : view === "organizations" ? "Organizations" : view === "roles" ? "Roles" : view === "leads" ? "Leads" : view === "deals" ? "Deals" : "Departments"}</h1>
+//           <h1>{view === "overview" ? "Overview" : view === "users" ? "Users" : view === "organizations" ? "Organizations" : view === "roles" ? "Roles" : view === "leads" ? "Leads" : view === "deals" ? "Deals" : view === "contacts" ? "Contacts" : "Departments"}</h1>
 //         </div>
 //         <span className="secure-badge"><i /> Session active</span>
 //       </header>
@@ -68,7 +70,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useState } from "react";
 
-const CRM_ROUTES = ["/leads", "/deals", "/contacts"];
+const CRM_ROUTES = ["/leads", "/deals", "/contacts", "/customers"];
 
 export function AuthenticatedLayout() {
   const { session, logout, hasPermission } = useAuth();
@@ -87,6 +89,7 @@ export function AuthenticatedLayout() {
     matches("/leads") ? "leads" :
     matches("/deals") ? "deals" :
     matches("/contacts") ? "contacts" :
+    matches("/customers") ? "customers" :
     "overview";
 
   const user = session.user;
@@ -109,11 +112,12 @@ export function AuthenticatedLayout() {
       {hasPermission("core.role.view") && <NavLink className={navClass} to="/roles">Roles</NavLink>}
 
       {/* CRM group — extend this list as you add Deals, Contacts, etc. */}
-      {(hasPermission("crm.lead.view") || hasPermission("crm.deal.view") || hasPermission("crm.contact.view")) && <>
+      {(hasPermission("crm.lead.view") || hasPermission("crm.deal.view") || hasPermission("crm.contact.view") || hasPermission("crm.customer.view")) && <>
         <p className="nav-label">CRM</p>
         {hasPermission("crm.lead.view") && <NavLink className={navClass} to="/leads">Leads</NavLink>}
         {hasPermission("crm.deal.view") && <NavLink className={navClass} to="/deals">Deals</NavLink>}
         {hasPermission("crm.contact.view") && <NavLink className={navClass} to="/contacts">Contacts</NavLink>}
+        {hasPermission("crm.customer.view") && <NavLink className={navClass} to="/customers">Customers</NavLink>}
       </>}
 
       <div className="sidebar-bottom"><span className="avatar">{user.full_name?.slice(0, 1).toUpperCase()}</span><div className="identity"><strong>{user.full_name}</strong><small>{user.email}</small></div><button className="icon-button" title="Sign out" onClick={signOut}>↗</button></div>
@@ -122,7 +126,7 @@ export function AuthenticatedLayout() {
       <header className="content-head">
         <div>
           <p className="eyebrow">ERP PLATFORM / {view.toUpperCase()}</p>
-          <h1>{view === "overview" ? "Overview" : view === "users" ? "Users" : view === "organizations" ? "Organizations" : view === "roles" ? "Roles" : view === "leads" ? "Leads" : view === "deals" ? "Deals" : view === "contacts" ? "Contacts" : "Departments"}</h1>
+          <h1>{view === "overview" ? "Overview" : view === "users" ? "Users" : view === "organizations" ? "Organizations" : view === "roles" ? "Roles" : view === "leads" ? "Leads" : view === "deals" ? "Deals" : view === "contacts" ? "Contacts" : view === "customers" ? "Customers" : "Departments"}</h1>
         </div>
         <span className="secure-badge"><i /> Session active</span>
       </header>
