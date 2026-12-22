@@ -296,10 +296,12 @@
 //               const canCreateLead = role.permissions?.some((permission) => permission.code === "crm.lead.create");
 //               const canCreateContact = role.permissions?.some((permission) => permission.code === "crm.contact.create");
 //               const canCreateCustomer = role.permissions?.some((permission) => permission.code === "crm.customer.create");
+//               const canCreateQuote = role.permissions?.some((permission) => permission.code === "crm.quote.create");
 //               const grants = [
 //                 canCreateLead && "create leads",
 //                 canCreateContact && "create contacts",
 //                 canCreateCustomer && "create customers",
+//                 canCreateQuote && "create quotes",
 //               ].filter(Boolean);
 //               return (
 //                 <label key={role.id}>
@@ -642,11 +644,13 @@ export function UsersPage() {
               const canCreateContact = role.permissions?.some((permission) => permission.code === "crm.contact.create");
               const canCreateCustomer = role.permissions?.some((permission) => permission.code === "crm.customer.create");
               const canCreateQuote = role.permissions?.some((permission) => permission.code === "crm.quote.create");
+              const canCreateSalesOrder = role.permissions?.some((permission) => permission.code === "crm.sales_order.create");
               const grants = [
                 canCreateLead && "create leads",
                 canCreateContact && "create contacts",
                 canCreateCustomer && "create customers",
                 canCreateQuote && "create quotes",
+                canCreateSalesOrder && "create sales orders",
               ].filter(Boolean);
               return (
                 <label key={role.id}>
