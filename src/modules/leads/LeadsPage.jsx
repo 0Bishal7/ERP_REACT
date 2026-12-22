@@ -3,7 +3,13 @@ import { useState } from "react";
 import { useOutletContext } from "react-router";
 import { useAuth } from "../../shared/auth/AuthProvider.jsx";
 import { useResource } from "../../shared/hooks/useResource.js";
-import { createCustomer, deleteCustomer, listCustomers, updateCustomer } from "./api.js";
+import {
+  createCustomer,
+  createLeadRelations,
+  deleteCustomer,
+  listCustomers,
+  updateCustomer,
+} from "./api.js";
 import {
   accountLevels,
   companyStatuses,
@@ -24,11 +30,11 @@ const fields = [
   ["type", "Type", customerTypes],
   ["industry", "Industry", industries],
   ["company_status", "Company Status", companyStatuses],
-  ["landline_phone", "LandLine Phone", "tel"],
+  ["landline_phone", "Landline phone", "tel"],
   ["mobile", "Mobile", "tel"],
   ["website", "Website", "url"],
   ["ownership", "Ownership", ownerships],
-  ["email", "Email Id", "email"],
+  ["email", "Email address", "email"],
   ["vendor_code", "Vendor Code", "text"],
   ["group", "Group", "text"],
   ["gstin", "GSTIN", "text"],
@@ -39,20 +45,20 @@ const fields = [
 
 const registeredFields = [
   ["registered_country_region", "Country / Region", countries],
-  ["registered_flat_no", "Flat / House No / Building / Apartment Name", "text"],
-  ["registered_street_address", "Street Address", "text"],
+  ["registered_flat_no", "Address line 1", "text"],
+  ["registered_street_address", "Street address", "text"],
   ["registered_city", "City", "text"],
-  ["registered_state_province", "State / Province", states],
-  ["registered_zip_postal_code", "Zip / Postal Code", "text"],
+  ["registered_state_province", "State / province", states],
+  ["registered_zip_postal_code", "Postal / ZIP code", "text"],
 ];
 
 const corporateFields = [
   ["corporate_country_region", "Country / Region", countries],
-  ["corporate_flat_no", "Flat / House No / Building / Apartment Name", "text"],
-  ["corporate_street_address", "Street Address", "text"],
+  ["corporate_flat_no", "Address line 1", "text"],
+  ["corporate_street_address", "Street address", "text"],
   ["corporate_city", "City", "text"],
-  ["corporate_state_province", "State / Province", states],
-  ["corporate_zip_postal_code", "Zip / Postal Code", "text"],
+  ["corporate_state_province", "State / province", states],
+  ["corporate_zip_postal_code", "Postal / ZIP code", "text"],
 ];
 
 export function CustomersPage() {
@@ -78,6 +84,8 @@ export function CustomersPage() {
 
   const customers = result.items || [];
   const canCreate = hasPermission("crm.customer.create");
+  const canCreateContact = hasPermission("crm.contact.create");
+  const canCreateDeal = hasPermission("crm.deal.create");
   const canUpdate = hasPermission("crm.customer.update");
   const canDelete = hasPermission("crm.customer.delete");
   const pageCount = Math.max(1, Math.ceil((result.total || 0) / 25));
@@ -105,13 +113,34 @@ export function CustomersPage() {
     setBusy(true);
     try {
       const payload = { ...form };
-      if (editingId) await updateCustomer(session.csrf_token, editingId, payload);
-      else await createCustomer(session.csrf_token, payload);
+        if (editingId) {
+          await updateCustomer(session.csrf_token, editingId, payload);
+        } else {
+          await createCustomer(session.csrf_token, payload);
+
+          if (canCreateContact || canCreateDeal) {
+            await createLeadRelations(session.csrf_token, payload, {
+              createContactRecord: canCreateContact,
+              createDealRecord: canCreateDeal,
+            });
+          }
+        }
       setShowForm(false);
       setEditingId(null);
       setForm(emptyCustomer);
       await refresh();
-      onNotice(editingId ? "Customer updated." : "Customer created.");
+        if (editingId) {
+          onNotice("Customer updated.");
+        } else {
+          const missing = [];
+          if (!canCreateContact) missing.push("contact");
+          if (!canCreateDeal) missing.push("deal");
+          onNotice(
+            missing.length
+              ? `Customer created. Missing permission to create ${missing.join(" and ")}.`
+              : "Customer, contact, and deal created."
+          );
+        }
     } catch (cause) {
       onNotice(cause.message);
     } finally {
@@ -171,7 +200,7 @@ export function CustomersPage() {
   );
 
   return (
-    <section className="panel">
+    <section className="panel leads-panel">
       <div className="panel-head">
         <div>
           <h2>Customers</h2>
@@ -230,8 +259,8 @@ export function CustomersPage() {
             <h3 className="customer-section-title">Customer Information</h3>
             <div className="customer-fields">{fields.map(renderInput)}</div>
             <div className="customer-tax-row">
-              {renderInput(["attachment", "Attachment (If Any)", "file"])}
-              {renderInput(["vendor_registration_form", "Vendor Registration Form", "file"])}
+              {renderInput(["attachment", "Attachment (optional)", "file"])}
+              {renderInput(["vendor_registration_form", "Vendor registration form", "file"])}
             </div>
             <div className="customer-whatsapp-row">
               <input
@@ -243,7 +272,7 @@ export function CustomersPage() {
                 }
               />
               <label htmlFor="gupshup_whatsapp_opt_in">
-                Gupshup WhatsApp Message Opt-In
+                WhatsApp messaging opt-in
               </label>
             </div>
           </div>
@@ -322,7 +351,7 @@ export function CustomersPage() {
           </div>
 
           {/* Description Information */}
-          <div className="customer-section">
+          <div className="customer-section customer-description-section">
             <h3 className="customer-section-title">Description Information</h3>
             <div className="customer-fields">
               <label className="customer-notes">

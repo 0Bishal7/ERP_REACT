@@ -1,6 +1,8 @@
 
 
 import { request } from "../../shared/api/client.js";
+import { createContact } from "../contacts/api.js";
+import { createDeal } from "../deals/api.js";
 
 export async function listCustomers({
   page = 1,
@@ -78,6 +80,81 @@ export const createCustomer = (csrfToken, customer) =>
     csrfToken,
     body: JSON.stringify(normalizeCustomer(customer)),
   });
+
+function numericOrNull(value) {
+  if (value == null || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function buildContactFromCustomer(customer) {
+  const name = customer.customer_name || "New customer";
+
+  return {
+    first_name: name,
+    last_name: "Primary contact",
+    customer_name: name,
+    email: customer.email,
+    mobile_1: customer.mobile,
+    landline_no: customer.landline_phone,
+    account_level: customer.account_level,
+    contact_type: "Customer",
+    department_type: "Sales/Marketing",
+    gupshup_whatsapp_opt_in: customer.gupshup_whatsapp_opt_in,
+    mailing_country_region: customer.registered_country_region,
+    mailing_flat_no: customer.registered_flat_no,
+    mailing_street_address: customer.registered_street_address,
+    mailing_city: customer.registered_city,
+    mailing_state_province: customer.registered_state_province,
+    mailing_zip_postal_code: customer.registered_zip_postal_code,
+    mailing_latitude: numericOrNull(customer.registered_latitude),
+    mailing_longitude: numericOrNull(customer.registered_longitude),
+    other_country_region: customer.corporate_country_region,
+    other_flat_no: customer.corporate_flat_no,
+    other_street_address: customer.corporate_street_address,
+    other_city: customer.corporate_city,
+    other_state_province: customer.corporate_state_province,
+    other_zip_postal_code: customer.corporate_zip_postal_code,
+    other_latitude: numericOrNull(customer.corporate_latitude),
+    other_longitude: numericOrNull(customer.corporate_longitude),
+    description: customer.description,
+  };
+}
+
+function buildDealFromCustomer(customer) {
+  const name = customer.customer_name || "New customer";
+  const customerLevel = {
+    A: "Level 1",
+    B: "Level 2",
+    C: "Level 3",
+  }[customer.account_level] || "";
+
+  return {
+    deal_name: name,
+    contact_name: name,
+    group: customer.group || "None",
+    customer_level: customerLevel,
+    gstin: customer.gstin,
+    pan: customer.pan,
+    contact_number: customer.mobile || customer.landline_phone,
+    gupshup_whatsapp_opt_in: customer.gupshup_whatsapp_opt_in,
+    stage: "Enquiry",
+    pipeline: "Standard (Standard)",
+    payment_terms: "Immediate Pay",
+    leads_subject: `New customer enquiry - ${name}`,
+  };
+}
+
+export async function createLeadRelations(
+  csrfToken,
+  customer,
+  { createContactRecord = true, createDealRecord = true } = {}
+) {
+  const writes = [];
+  if (createContactRecord) writes.push(createContact(csrfToken, buildContactFromCustomer(customer)));
+  if (createDealRecord) writes.push(createDeal(csrfToken, buildDealFromCustomer(customer)));
+  return Promise.all(writes);
+}
 
 export const updateCustomer = (csrfToken, customerId, changes) =>
   request(`/crm/customers/${customerId}`, {
