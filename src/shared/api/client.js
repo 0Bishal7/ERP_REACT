@@ -1,4 +1,12 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+function getApiBase() {
+  const configuredUrl = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_BACKEND_URL;
+  if (!configuredUrl) return "/api/v1";
+
+  const url = configuredUrl.replace(/\/$/, "");
+  return url.endsWith("/api/v1") ? url : `${url}/api/v1`;
+}
+
+const API_BASE = getApiBase();
 
 export class ApiError extends Error {
   constructor(message, status, code, details) {
